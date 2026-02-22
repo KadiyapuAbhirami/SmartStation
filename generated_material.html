@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Material - Ideal Smart Station</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: blue;
+            text-align: center;
+        }
+        .unit {
+            border: 1px solid #ccc;
+            margin: 20px 0;
+            padding: 10px;
+        }
+        .unit h2 {
+            color: #1430cc;
+        }
+        .topic {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+        }
+        .topic h3 {
+            color: #0f1f99;
+        }
+        .notes, .questions {
+            margin: 5px 0;
+        }
+        .questions ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        .images {
+            margin: 10px 0;
+        }
+        .images h4 {
+            color: #0f1f99;
+        }
+        .image-placeholder {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #f9f9f9;
+            text-align: center;
+            font-style: italic;
+        }
+        .notes {
+            white-space: pre-line;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <h1>Generated Study Material</h1>
+    <a href="upload_syllabus.html">Upload Another Syllabus</a>
+    <div id="material-container"></div>
+
+    <script>
+        window.onload = function() {
+            const material = JSON.parse(localStorage.getItem('generatedMaterial'));
+            const container = document.getElementById('material-container');
+
+            if (!material || !material.length) {
+                container.innerHTML = '<p>No material generated. Please upload a syllabus first.</p>';
+                return;
+            }
+
+            material.forEach(unit => {
+                const unitDiv = document.createElement('div');
+                unitDiv.className = 'unit';
+                unitDiv.innerHTML = `<h2>${unit.title}</h2>`;
+
+                unit.topics.forEach(topic => {
+                    const topicDiv = document.createElement('div');
+                    topicDiv.className = 'topic';
+                    let imagesHtml = '';
+                    if (topic.images && topic.images.length > 0) {
+                        imagesHtml = `
+                            <div class="images">
+                                <h4>Images:</h4>
+                                ${topic.images.map(img => `<img src="${img}" alt="Topic Image" style="max-width: 100%; margin: 5px 0;">`).join('')}
+                            </div>
+                        `;
+                    }
+                    topicDiv.innerHTML = `
+                        <h3>${topic.title}</h3>
+                        <div class="notes"><strong>Notes:</strong> ${topic.notes}</div>
+                        <div class="questions"><h4>Questions and Answers:</h4><ul>${topic.questions.map((q, index) => `<li><strong>Question:</strong> ${q}<br><strong>Answer:</strong> ${topic.answers[index]}</li>`).join('')}</ul></div>
+                        ${imagesHtml}
+                    unitDiv.appendChild(topicDiv);
+                });
+
+                container.appendChild(unitDiv);
+            });
+        };
+    </script>
+</body>
+</html>

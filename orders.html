@@ -1,0 +1,63 @@
+orders can be <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Ideal Smart Station</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 50px;
+        }
+        h1 {
+            margin-bottom: 50px;
+            color: blue;
+        }
+        .order {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin: 10px auto;
+            max-width: 600px;
+            text-align: left;
+        }
+        .order h3 {
+            margin-top: 0;
+        }
+        .order-item {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Received Orders</h1>
+    <div id="orders-list"></div>
+
+    <script>
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const ordersList = document.getElementById('orders-list');
+
+            if (orders.length === 0) {
+                ordersList.innerHTML = '<p>No orders received yet.</p>';
+                return;
+            }
+            orders.forEach(order => {
+                const orderDiv = document.createElement('div');
+                orderDiv.className = 'order';
+                orderDiv.innerHTML = `
+                    <h3>Order ID: ${order.id}</h3>
+                    <p>Date: ${order.date}</p>
+                    <p>Items:</p>
+                    <ul>
+                        ${order.items.map(item => `<li class="order-item">${item.item} x${item.quantity} - $${(item.price * item.quantity).toFixed(2)}</li>`).join('')}
+                    </ul>
+                    <p>Total: $${order.total.toFixed(2)}</p>
+                `;
+                ordersList.appendChild(orderDiv);
+            });
+        }
+        window.onload = loadOrders;
+    </script>
+</body>
+</html>

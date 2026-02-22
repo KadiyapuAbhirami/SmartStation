@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stationery - Ideal Smart Station</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 80px;
+        }
+        h1 {
+            margin-bottom: 80px;
+            color: blue;
+        }
+        .item-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .item {
+            border: 1px solid #ccc;
+            padding: 20px;
+            width: 200px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: deepskyblue;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Stationery Items</h1>
+
+    <div class="item-container">
+        <div class="item">
+            <h3>Black Pen</h3>
+            <p>Price: $5.00</p>
+            <div class="quantity">
+                <label for="black-pen-qty">Quantity:</label>
+                <input type="number" id="black-pen-qty" min="1" value="1">
+            </div>
+            <button onclick="addToCart('Black Pen', 5.00, document.getElementById('black-pen-qty').value)">Add to Cart</button>
+        </div>
+        <div class="item">
+            <h3>Blue Pen</h3>
+            <p>Price: $5.00</p>
+            <div class="quantity">
+                <label for="blue-pen-qty">Quantity:</label>
+                <input type="number" id="blue-pen-qty" min="1" value="1">
+            </div>
+            <button onclick="addToCart('Blue Pen', 5.00, document.getElementById('blue-pen-qty').value)">Add to Cart</button>
+        </div>
+        <div class="item">
+            <h3>Books</h3>
+            <p>Price: $20.00</p>
+            <div class="quantity">
+                <label for="books-qty">Quantity:</label>
+                <input type="number" id="books-qty" min="1" value="1">
+            </div>
+            <button onclick="addToCart('Books', 20.00, document.getElementById('books-qty').value)">Add to Cart</button>
+        </div>
+    </div>
+
+    <div class="cart">
+        <h2>Cart</h2>
+        <div id="cart-items"></div>
+        <p>Total: $<span id="total">0.00</span></p>
+        <button onclick="checkout()">Checkout</button>
+    </div>
+
+    <script>
+        let cart = [];
+        let total = 0;
+
+        // Load prices from localStorage or set defaults
+        function loadPrices() {
+            document.getElementById('black-pen-price').textContent = localStorage.getItem('blackPenPrice') || '10.00';
+            document.getElementById('blue-pen-price').textContent = localStorage.getItem('bluePenPrice') || '10.00';
+            document.getElementById('books-price').textContent = localStorage.getItem('booksPrice') || '15.00';
+        }
+
+        function addToCart(item, price, quantity) {
+            quantity = parseInt(quantity);
+            if (quantity > 0) {
+                cart.push({ item, price, quantity });
+                total += price * quantity;
+                updateCart();
+            }
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            cartItems.innerHTML = '';
+            cart.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.textContent = `${item.item} x${item.quantity} - $${(item.price * item.quantity).toFixed(2)}`;
+                cartItems.appendChild(itemDiv);
+            });
+            document.getElementById('total').textContent = total.toFixed(2);
+        }
+
+        function checkout() {
+            if (cart.length > 0) {
+                // Save order to localStorage
+                const orders = JSON.parse(localStorage.getItem('orders')) || [];
+                const order = {
+                    id: Date.now(),
+                    items: cart,
+                    total: total,
+                    date: new Date().toLocaleString()
+                };
+                orders.push(order);
+                localStorage.setItem('orders', JSON.stringify(orders));
+
+                alert('Checkout successful! Total: $' + total.toFixed(2));
+                cart = [];
+                total = 0;
+                updateCart();
+            } else {
+                alert('Your cart is empty.');
+            }
+        }
+
+        // Load prices on page load
+        window.onload = loadPrices;
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login to Ideal Smart Station</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 80px;
+        }
+        h1 {
+            margin-bottom: 50px;
+            color: blue;
+        }
+        form {
+            display: inline-block;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 200px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 5px 10px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: deepskyblue;
+            margin-bottom: 20px;
+            gap: 15px;
+            
+        }
+    </style>
+</head>
+<body>
+    <h1>Login to Ideal Smart Station</h1>
+    <div class="tab-container">
+        <button class="tab active" onclick="showForm('login')">Login</button>
+        <button class="tab" onclick="showForm('signup')">Sign Up</button>
+    </div>
+
+    <div id="login-form">
+        <form action="#" method="post" onsubmit="return validateLogin()">
+            <label for="login-username">Username:</label>
+            <input type="text" id="login-username" name="username" required>
+
+            <label for="login-password">Password:</label>
+            <input type="password" id="login-password" name="password" required>
+
+            <button type="submit" style="display: block; margin: 0 auto;">Login</button>
+        </form>
+    </div>
+
+    <div id="signup-form" style="display: none;">
+        <form action="#" method="post" onsubmit="return validateSignup()">
+            <label for="signup-username">Username:</label>
+            <input type="text" id="signup-username" name="username" required>
+
+            <label for="signup-password">Password:</label>
+            <input type="password" id="signup-password" name="password" required>
+
+            <label for="role">Role:</label>
+            <select id="role" name="role" required>
+                <option value="">Select Role</option>
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+                <option value="xerox">Xerox</option>
+            </select>
+
+            <button type="submit" style="display: block; margin: 0 auto;">Sign Up</button>
+        </form>
+    </div>
+
+    <script>
+        function showForm(formType) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const tabs = document.querySelectorAll('.tab');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            if (formType === 'login') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                tabs[0].classList.add('active');
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                tabs[1].classList.add('active');
+            }
+        }
+        function validateLogin() {
+            const username = document.getElementById('login-username').value.toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+
+            const user = users.find(u => u.username.toLowerCase() === username && u.password === password);
+
+            if (user) {
+                if (user.role === 'faculty') {
+                    window.location.href = 'year_selection.html';
+                } else if (user.role === 'student') {
+                    window.location.href = 'student_options.html';
+                } else if (user.role === 'xerox') {
+                    window.location.href = 'orders.html';
+                }
+                return false;
+            } else {
+                alert('Invalid credentials.');
+                return false;
+            }
+        }
+
+        function validateSignup() {
+            const username = document.getElementById('signup-username').value.toLowerCase();
+            const password = document.getElementById('signup-password').value;
+            const role = document.getElementById('role').value;
+
+            if (!role) {
+                alert('Please select a role.');
+                return false;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (users.find(u => u.username.toLowerCase() === username)) {
+                alert('Username already exists.');
+                return false;
+            }
+
+            users.push({ username, password, role });
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert('Account created successfully! Please login.');
+            showForm('login');
+            return false;
+        }
+
+        // Initialize default Xerox user if not exists
+        const defaultUsers = JSON.parse(localStorage.getItem('users')) || [];
+        if (!defaultUsers.find(u => u.username.toLowerCase() === 'xerox')) {
+            defaultUsers.push({ username: 'xerox', password: 'xerox', role: 'xerox' });
+            localStorage.setItem('users', JSON.stringify(defaultUsers));
+        }
+    </script>
+</body>
+</html>

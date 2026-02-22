@@ -1,0 +1,230 @@
+i<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Syllabus - Ideal Smart Station</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 80px;
+        }
+        h1 {
+            margin-bottom: 100px;
+            color: blue;
+        }
+        form {
+            display: inline-block;
+            text-align: left;he
+            margin-top: 50px;
+        }
+        input[type="file"] {
+            margin-bottom: 20px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #1430cc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0f1f99;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload Syllabus Here</h1>
+    <form id="upload-form">
+        <label for="syllabus-file">Select Syllabus File(s):</label><br>
+        <input type="file" id="syllabus-file" name="syllabus" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"><br>
+        <button type="submit">Upload and Generate Material</button>
+    </form>
+    <div id="progress" style="display: none;">Processing... Please wait.</div>
+
+    <script>
+        // Function to extract text from PDF
+        async function extractTextFromPDF(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let text = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const textContent = await page.getTextContent();
+                text += textContent.items.map(item => item.str).join(' ') + '\n';
+            }
+            return text;
+        }
+
+        // Function to extract text from DOCX
+        async function extractTextFromDOCX(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const result = await mammoth.extractRawText({ arrayBuffer });
+            return result.value;
+        }
+
+        // Function to extract text from image using OCR
+        async function extractTextFromImage(file) {
+            const { data: { text } } = await Tesseract.recognize(file, 'eng');
+            return text;
+        }
+
+        // Function to extract text from TXT
+        function extractTextFromTXT(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsText(file);
+            });
+        }
+
+        // Function to generate simple images using canvas
+        function generateImage(text, type) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 400;
+            canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'lightblue';
+            ctx.fillRect(0, 0, 400, 300);
+            ctx.fillStyle = 'black';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, 200, 150);
+            if (type === 'flowchart') {
+                ctx.beginPath();
+                ctx.arc(200, 100, 50, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.fillText('Start', 200, 105);
+                ctx.beginPath();
+                ctx.moveTo(200, 150);
+                ctx.lineTo(200, 200);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.rect(150, 200, 100, 50);
+                ctx.stroke();
+                ctx.fillText('Process', 200, 225);
+            } else if (type === 'diagram') {
+                ctx.beginPath();
+                ctx.rect(100, 100, 200, 100);
+                ctx.stroke();
+                ctx.fillText('Diagram', 200, 150);
+            } else if (type === 'example') {
+                ctx.fillText('Example', 200, 150);
+            }
+            return canvas.toDataURL();
+        }
+
+        // Simulate AI material generation (structured as units and topics, detailed like JNTUK materials)
+        function generateMaterial(text) {
+            // Simple simulation: split text into units and generate detailed topics/questions/images
+            const lines = text.split('\n').filter(line => line.trim());
+            const units = [];
+            let currentUnit = null;
+            lines.forEach(line => {
+                if (line.toLowerCase().includes('unit') || line.toLowerCase().includes('chapter')) {
+                    if (currentUnit) units.push(currentUnit);
+                    currentUnit = { title: line.trim(), topics: [] };
+                } else if (currentUnit && line.trim().length > 5) { // Avoid very short lines
+                    // Split topics by comma if present
+                    const topicsInLine = line.split(',').map(t => t.trim()).filter(t => t.length > 0);
+                    topicsInLine.forEach(topicTitle => {
+                        if (topicTitle.length > 2) { // Avoid very short topics
+                            currentUnit.topics.push({
+                                title: topicTitle,
+                                notes: `**Definition:** ${topicTitle} is a fundamental concept in computer science and engineering. It refers to the systematic approach of breaking down complex problems into smaller, manageable parts for efficient solution development.\n\n**Uses/Applications:** ${topicTitle} is widely used in software development, system design, algorithm creation, and problem-solving across various domains including web development, data analysis, artificial intelligence, and embedded systems. It plays a crucial role in improving code efficiency, reducing errors, and enhancing maintainability.\n\n**Diagrams:** Refer to the diagrams below for visual representation of ${topicTitle} concepts.\n\n**Advantages:**\n- Improved problem-solving efficiency\n- Better code organization and readability\n- Easier debugging and maintenance\n- Enhanced scalability for large projects\n\n**Disadvantages:**\n- Initial time investment for planning\n- May seem complex for simple problems\n- Requires good analytical skills\n- Potential for over-engineering\n\n**Examples:**\n1. In web development: Breaking down a user authentication system into login, validation, and session management modules.\n2. In data processing: Dividing a large dataset analysis into data collection, preprocessing, analysis, and visualization stages.\n\n**Conclusion:** ${topicTitle} is essential for developing robust, efficient, and maintainable software solutions with significant impact on project success and future scalability.`,
+                                questions: [
+                                    `What is the definition of ${topicTitle}? Explain in detail.`,
+                                    `What are the main uses and applications of ${topicTitle}?`,
+                                    `Describe the advantages and disadvantages of ${topicTitle}.`,
+                                    `Provide examples of ${topicTitle} in real-world scenarios.`,
+                                    `How does ${topicTitle} relate to other concepts in this unit?`
+                                ],
+                                answers: [
+                                    `The definition of ${topicTitle} is a systematic and structured approach to problem-solving in computer science and engineering, where complex problems are decomposed into smaller, more manageable sub-problems or modules. This methodology involves several key steps: 1) Problem analysis to understand the overall requirements and constraints, 2) Identification and decomposition of sub-components or modules with clear boundaries, 3) Design of each module with well-defined interfaces, inputs, and outputs, 4) Independent implementation, testing, and debugging of individual modules, 5) Integration of modules into a cohesive system with proper communication protocols, 6) System-level testing and validation. ${topicTitle} ensures that each module can be developed, tested, and maintained separately while contributing to the overall functionality, leading to more robust, scalable, and maintainable software systems. It is particularly important in large-scale projects where complexity can otherwise become overwhelming, and it promotes principles like separation of concerns, abstraction, and encapsulation. In essence, ${topicTitle} transforms chaotic, monolithic problems into organized, manageable components that can be tackled systematically.`,
+                                    `The main uses and applications of ${topicTitle} span across multiple domains in computer science and engineering, making it a fundamental concept in modern software development. In software development, it is used for creating modular applications, enabling teams to work on different components simultaneously using methodologies like agile or scrum. In system design, ${topicTitle} helps in architecting complex systems like operating systems, databases, and enterprise applications by breaking them into layers (e.g., presentation, business logic, data access). For algorithm creation, it allows breaking down complex algorithms into simpler sub-algorithms, such as divide-and-conquer approaches in sorting or searching. In problem-solving, it is applied in areas such as web development (e.g., separating frontend - HTML/CSS/JS, backend - server-side logic, database), data analysis (e.g., ETL processes: Extract, Transform, Load), artificial intelligence (e.g., neural network layers: input, hidden, output), embedded systems (e.g., hardware-software interfaces), and even in everyday programming tasks like building libraries or APIs. Additionally, ${topicTitle} is crucial in software engineering methodologies like agile development, where iterative development relies on modular components, and in DevOps practices for continuous integration and deployment. It also supports concepts like microservices architecture, where applications are built as suites of independently deployable services.`,
+                                    `The advantages of ${topicTitle} are numerous and significant for software development and engineering projects, often outweighing the disadvantages in most scenarios. Key benefits include: 1) Improved problem-solving efficiency by tackling smaller, focused problems that are easier to understand and solve, 2) Better code organization and readability through modular structure, making code easier to navigate and comprehend, 3) Easier debugging and maintenance due to isolated components where issues can be localized and fixed without affecting the entire system, 4) Enhanced scalability for large projects by allowing independent scaling of modules based on demand (e.g., horizontal scaling of web services), 5) Reusability of modules across different projects, reducing development time and costs, 6) Parallel development by multiple teams working on different modules simultaneously, accelerating project timelines, 7) Simplified testing through unit testing of individual modules and integration testing of module interactions, 8) Improved fault tolerance as failures in one module don't necessarily crash the entire system. However, there are some disadvantages: 1) Initial time investment for planning and designing the modular structure, which can delay early development, 2) Potential complexity for simple problems where overhead may not be justified, 3) Requirement of good analytical skills to identify appropriate modules and interfaces, 4) Risk of over-engineering if modules are unnecessarily small or interfaces are overly complex, 5) Potential performance overhead from inter-module communication (e.g., network calls in distributed systems), 6) Increased management complexity in coordinating multiple modules and teams. Despite these drawbacks, the benefits generally outweigh the costs in medium to large-scale projects, especially when considering long-term maintainability and scalability.`,
+                                    `Examples of ${topicTitle} in real-world scenarios demonstrate its practical application across various fields and industries. In web development, a user authentication system is broken into modules such as user registration (handling new user creation), login validation (checking credentials), password hashing (secure storage), session management (tracking user state), logout functionality (cleaning up sessions), and password recovery (reset mechanisms). In data processing, a large dataset analysis pipeline is divided into stages: data collection from multiple sources (APIs, databases, files), preprocessing (cleaning, normalization, handling missing values), feature extraction (creating relevant features for analysis), model training (applying machine learning algorithms), evaluation (assessing model performance with metrics like accuracy, precision, recall), and visualization (creating charts and dashboards for insights). In AI development, a computer vision system for object detection might include modules for image acquisition (capturing frames from cameras), preprocessing (resizing, color correction), feature extraction using CNNs (convolutional neural networks for edge detection), classification (identifying objects), post-processing (filtering results, non-maximum suppression), and output formatting (preparing results for applications). Another example is in embedded systems, where a smart home controller separates modules for sensor reading (collecting data from temperature, motion sensors), data processing (analyzing sensor data for patterns), decision making (applying rules or AI for actions), actuator control (sending commands to lights, thermostats), and communication (interfacing with mobile apps or cloud services). These examples show how ${topicTitle} leads to more efficient, maintainable, and scalable solutions in diverse applications, from consumer electronics to enterprise software.`,
+                                    `${topicTitle} relates to other concepts in this unit by serving as a foundational principle that connects and enhances various programming and software engineering topics, forming the backbone of modern software development practices. It builds upon basic programming concepts like functions and procedures by extending them to larger-scale modular design, where functions become modules with encapsulation. ${topicTitle} complements object-oriented programming by promoting encapsulation and abstraction at a higher level, where classes and objects are organized into cohesive modules. It aligns with software engineering practices such as version control (enabling independent development and merging of modules), testing methodologies (facilitating unit testing of modules, integration testing of module interactions, and system testing of the whole), and design patterns (providing templates for modular structures like factory, observer, or adapter patterns). Furthermore, ${topicTitle} is essential for understanding advanced topics like system architecture (layered, client-server, peer-to-peer), distributed systems (handling communication between modules across networks), microservices (building applications as collections of loosely coupled services), software optimization (profiling and optimizing individual modules), and software maintenance (updating modules without affecting others). It also relates to concepts like abstraction (hiding implementation details), cohesion (keeping related functionality together), coupling (minimizing dependencies between modules), and separation of concerns (dividing responsibilities). Mastering ${topicTitle} is crucial for grasping how individual components interact in complex systems, how to design software that is both flexible and maintainable, and how to manage large-scale projects effectively. Without understanding ${topicTitle}, students would struggle with advanced topics like cloud computing, IoT systems, and enterprise application development.`
+                                ],
+                                images: [
+                                    generateImage(topicTitle, 'diagram'),
+                                    generateImage(topicTitle, 'flowchart'),
+                                    generateImage(topicTitle, 'example'),
+                                    generateImage(topicTitle, 'comparison')
+                                ]
+                            });
+                        }
+                    });
+                }
+            });
+            if (currentUnit) units.push(currentUnit);
+            return units.length ? units : [{
+                title: 'General Unit',
+                topics: [{
+                    title: 'General Topic',
+                    notes: '**Definition:** Overview of the syllabus content.\n\n**Uses/Applications:** Educational purposes.\n\n**Diagrams:** Visual aids for understanding.\n\n**Advantages:** Comprehensive learning.\n\n**Disadvantages:** May require additional resources.\n\n**Examples:** Various study scenarios.\n\n**Conclusion:** Detailed study materials for better understanding.',
+                    questions: ['What is the main concept?', 'What are the applications?', 'What are the advantages and disadvantages?'],
+                    images: ['General diagram', 'Flowchart', 'Example illustration']
+                }]
+            }];
+        }
+
+        // Handle form submission
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const files = document.getElementById('syllabus-file').files;
+            if (!files.length) {
+                alert('Please select at least one file.');
+                return;
+            }
+
+            document.getElementById('progress').style.display = 'block';
+
+            let allText = '';
+            for (const file of files) {
+                const ext = file.name.split('.').pop().toLowerCase();
+                let text = '';
+                try {
+                    if (ext === 'pdf') {
+                        text = await extractTextFromPDF(file);
+                    } else if (ext === 'docx') {
+                        text = await extractTextFromDOCX(file);
+                    } else if (['jpg', 'jpeg', 'png'].includes(ext)) {
+                        text = await extractTextFromImage(file);
+                    } else if (ext === 'txt') {
+                        text = await extractTextFromTXT(file);
+                    } else {
+                        alert(`Unsupported file type: ${ext}`);
+                        continue;
+                    }
+                    allText += text + '\n';
+                } catch (error) {
+                    console.error('Error extracting text:', error);
+                    alert(`Error processing ${file.name}: ${error.message}`);
+                }
+            }
+
+            if (allText.trim()) {
+                const material = generateMaterial(allText);
+                localStorage.setItem('generatedMaterial', JSON.stringify(material));
+                window.location.href = 'generated_material.html';
+            } else {
+                alert('No text extracted from files.');
+            }
+
+            document.getElementById('progress').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

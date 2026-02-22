@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Year - Ideal Smart Station</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 80px;
+            
+        }
+        h1 {
+            margin-bottom: 100px;
+            color: blue;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: deepskyblue;
+        }
+    </style>
+</head>
+<body>
+    <h1>Select Year</h1>
+
+    <div class="button-container">
+        <a href="branch_selection.html"><button>1 Year</button></a>
+        <a href="branch_selection.html"><button>2 Year</button></a>
+        <a href="branch_selection.html"><button>3 Year</button></a>
+        <a href="branch_selection.html"><button>4 Year</button></a>
+        <a href="upload_syllabus.html"><button>Upload Syllabus</button></a>
+        <div id="view-orders" style="display: none;">
+            <a href="orders.html"><button>View Orders</button></a>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            if (localStorage.getItem('userRole') === 'xerox') {
+                document.getElementById('view-orders').style.display = 'inline-block';
+            }
+        };
+    </script>
+</body>
+</html>

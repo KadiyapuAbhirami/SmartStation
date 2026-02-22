@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Ideal Smart Station</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 80px;
+        }
+        h1 {
+            margin-bottom: 100px;
+            color: blue;
+        }
+        .price-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .price-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: deepskyblue;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Panel - Set Prices</h1>
+
+    <form class="price-form" onsubmit="savePrices(event)">
+        <div class="price-item">
+            <label for="black-pen-price">Black Pen Price:</label>
+            <input type="number" id="black-pen-price" step="0.01" min="0" required>
+        </div>
+        <div class="price-item">
+            <label for="blue-pen-price">Blue Pen Price:</label>
+            <input type="number" id="blue-pen-price" step="0.01" min="0" required>
+        </div>
+        <div class="price-item">
+            <label for="books-price">Books Price:</label>
+            <input type="number" id="books-price" step="0.01" min="0" required>
+        </div>
+        <button type="submit">Save Prices</button>
+    </form>
+
+    <script>
+        // Load current prices on page load
+        window.onload = function() {
+            document.getElementById('black-pen-price').value = localStorage.getItem('blackPenPrice') || '10.00';
+            document.getElementById('blue-pen-price').value = localStorage.getItem('bluePenPrice') || '10.00';
+            document.getElementById('books-price').value = localStorage.getItem('booksPrice') || '15.00';
+        };
+
+        function savePrices(event) {
+            event.preventDefault();
+            localStorage.setItem('blackPenPrice', document.getElementById('black-pen-price').value);
+            localStorage.setItem('bluePenPrice', document.getElementById('blue-pen-price').value);
+            localStorage.setItem('booksPrice', document.getElementById('books-price').value);
+            alert('Prices saved successfully!');
+        }
+    </script>
+</body>
+</html>
